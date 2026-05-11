@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
-import { Book, FlaskConical, Code2, PenLine, Save, FolderOpen, Play, Trash2 } from 'lucide-react';
+import { Book, FlaskConical, Code2, PenLine, Save, FolderOpen, Play } from 'lucide-react';
 import HistorialModal from './components/modals/HistorialModal';
 import CursoModal from './components/modals/CursoModal';
 import EvaluacionModal from './components/modals/EvaluacionModal';
