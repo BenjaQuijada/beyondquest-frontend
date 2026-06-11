@@ -892,7 +892,7 @@ function App() {
   const renderPantallaCursos = () => (
     <div className="pantalla-centrada">
       <div style={{ textAlign: 'center', marginBottom: '50px', marginTop: '-20px' }}>
-        <h1 style={{ fontSize: '4.5rem', fontWeight: '800', color: 'var(--neon-cyan)', textShadow: '0 0 25px rgba(0, 240, 255, 0.5)', letterSpacing: '2px', margin: '0' }}>
+        <h1 className="titulo-grande-home" style={{ fontSize: '4.5rem', fontWeight: '800', color: 'var(--neon-cyan)', textShadow: '0 0 25px rgba(0, 240, 255, 0.5)', letterSpacing: '2px', margin: '0' }}>
           BeyondQuest
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem', marginTop: '10px' }}>Plataforma de Aprendizaje Avanzado</p>
@@ -1559,40 +1559,42 @@ function App() {
             </section>
           )}
 
-          <section className="panel-editor" style={{ width: pantallaCompleta ? '100%' : '50%', flexBasis: pantallaCompleta ? '100%' : '50%', flexGrow: 1, flexShrink: 0, display: 'flex', flexDirection: 'column', borderLeft: pantallaCompleta ? 'none' : '1px solid var(--border-color)', minWidth: 0 }}>
-            <div className="editor-tab" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-panel)', padding: '10px 20px', borderBottom: '1px solid var(--border-color)'}}>
-              <span style={{ color: 'var(--text-main)', fontWeight: 'bold' }}>{preguntaActual?.nombre_archivo || 'code.py'} - Editor</span>
-              
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button 
-                  onClick={() => setPantallaCompleta(!pantallaCompleta)}
-                  style={{
-                    background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--border-color)', 
-                    padding: '8px 15px', borderRadius: '5px', cursor: 'pointer', transition: 'all 0.2s'
-                  }}
-                  title="Pantalla Completa"
-                >
-                  {pantallaCompleta ? '🗗 Restaurar' : '🗖 Expandir'}
-                </button>
+          <section className="panel-editor" style={{ width: pantallaCompleta ? '100%' : '50%', flexBasis: pantallaCompleta ? '100%' : '50%', flexGrow: 1, flexShrink: 0, display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-dark)', padding: pantallaCompleta ? '0' : '20px', minWidth: 0 }}>
+            <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', background: 'var(--editor-bg)', borderRadius: pantallaCompleta ? '0' : '12px', overflow: 'hidden', border: pantallaCompleta ? 'none' : '1px solid var(--border-color)', boxShadow: pantallaCompleta ? 'none' : '0 4px 20px rgba(0,0,0,0.1)', minHeight: 0 }}>
+              <div className="editor-tab" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'transparent', padding: '10px 20px', borderBottom: '1px solid rgba(255,255,255,0.05)'}}>
+                <span style={{ color: '#E5E7EB', fontWeight: 'bold' }}>{preguntaActual?.nombre_archivo || 'code.py'} - Editor</span>
+                
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button 
+                    onClick={() => setPantallaCompleta(!pantallaCompleta)}
+                    style={{
+                      background: 'rgba(255,255,255,0.1)', color: '#E5E7EB', border: 'none', 
+                      padding: '8px 15px', borderRadius: '5px', cursor: 'pointer', transition: 'all 0.2s'
+                    }}
+                    title="Pantalla Completa"
+                  >
+                    {pantallaCompleta ? '🗗 Restaurar' : '🗖 Expandir'}
+                  </button>
+                </div>
               </div>
-            </div>
-            
-            <div style={{ flexGrow: 1, position: 'relative', minHeight: 0, minWidth: 0 }}>
-              <Editor
-                height="100%"
-                defaultLanguage="python"
-                theme={theme === 'dark' ? 'vs-dark' : 'light'}
-                value={codigoActual}
-                onChange={(value) => actualizarSesion('codigo', value || '')}
-                options={{
-                  renderWhitespace: "all",
-                  minimap: { enabled: false },
-                  fontSize: 14,
-                  wordWrap: "off",
-                  rulers: [80, 120],
-                  automaticLayout: true
-                }}
-              />
+              
+              <div style={{ flexGrow: 1, position: 'relative', minHeight: 0, minWidth: 0 }}>
+                <Editor
+                  height="100%"
+                  defaultLanguage="python"
+                  theme={theme === 'dark' ? 'vs-dark' : 'light'}
+                  value={codigoActual}
+                  onChange={(value) => actualizarSesion('codigo', value || '')}
+                  options={{
+                    renderWhitespace: "all",
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    wordWrap: "off",
+                    rulers: [80, 120],
+                    automaticLayout: true
+                  }}
+                />
+              </div>
             </div>
           </section>
             </>

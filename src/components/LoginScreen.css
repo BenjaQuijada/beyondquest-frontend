@@ -239,3 +239,43 @@
   filter: drop-shadow(0 0 15px rgba(189, 0, 255, 0.95));
 }
 
+/* --- OVERRIDES MODO CLARO (CORPORATIVO/PROFESIONAL) --- */
+body.light-mode .login-container {
+  background-color: var(--bg-dark);
+}
+
+body.light-mode .bq-title {
+  text-shadow: none;
+  color: var(--neon-cyan);
+}
+
+body.light-mode .login-card {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .login-tabs {
+  background: var(--bg-panel-hover);
+  border: 1px solid var(--border-color);
+}
+
+body.light-mode .login-tab.active {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .btn-primary-neon {
+  background: var(--neon-cyan);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .btn-primary-neon:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+body.light-mode .divider::before,
+body.light-mode .divider::after {
+  border-bottom-color: var(--border-color);
+}
+
