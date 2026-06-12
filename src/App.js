@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { Book, BookOpen, FlaskConical, Code2, PenLine, Save, FolderOpen, Play, Files, Sun, Moon } from 'lucide-react';
 import HistorialModal from './components/modals/HistorialModal';
@@ -535,7 +536,7 @@ function App() {
     try {
       if (!window.loadPyodide) {
         const script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js";
+        script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js";
         script.async = true;
         document.body.appendChild(script);
         
@@ -546,7 +547,7 @@ function App() {
       }
       
       const pyInstance = await window.loadPyodide({
-        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/"
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.1/full/"
       });
       
       await pyInstance.runPythonAsync("print('Pyodide inicializado!')");
@@ -587,7 +588,12 @@ function App() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [vistaActual, setVistaActual] = useState('cursos');
+  
+
   const [sandboxAbierto, setSandboxAbierto] = useState(false);
   const [menuCuentaAbierto, setMenuCuentaAbierto] = useState(false);
   
@@ -621,6 +627,28 @@ function App() {
     ];
   });
   const [cursoActivo, setCursoActivo] = useState(null);
+
+  // Sincronizar vistaActual con la ruta actual para compatibilidad hacia atrás
+  useEffect(() => {
+    if (location.pathname === '/' || location.pathname === '/cursos') {
+      if (vistaActual !== 'cursos') setVistaActual('cursos');
+    } else if (location.pathname.startsWith('/curso/')) {
+      if (vistaActual !== 'dashboard') setVistaActual('dashboard');
+      const parts = location.pathname.split('/');
+      const cid = parseInt(parts[parts.length - 1]);
+      if (!isNaN(cid) && (!cursoActivo || cursoActivo.id !== cid)) {
+        const c = cursos.find(x => x.id === cid);
+        if (c) setCursoActivo(c);
+      }
+    } else if (location.pathname.startsWith('/evaluacion/')) {
+      if (vistaActual !== 'editor') setVistaActual('editor');
+      const parts = location.pathname.split('/');
+      const eid = parseInt(parts[parts.length - 1]);
+      if (!isNaN(eid) && evaluacionActivaId !== eid) {
+        setEvaluacionActivaId(eid);
+      }
+    }
+  }, [location.pathname, cursos, cursoActivo, evaluacionActivaId, vistaActual]);
 
   useEffect(() => {
     localStorage.setItem('clearn_cursos', JSON.stringify(cursos));
@@ -906,7 +934,7 @@ function App() {
       
       <div className="grid-cursos" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px', width: '100%', maxWidth: '1000px' }}>
         {cursos.map(c => (
-          <div key={c.id} className="tarjeta-curso" onClick={() => { setCursoActivo(c); setVistaActual('dashboard'); }} style={{ position: 'relative' }}>
+          <div key={c.id} className="tarjeta-curso" onClick={() => { setCursoActivo(c); navigate('/curso/' + c.id); }} style={{ position: 'relative' }}>
             <button 
               onClick={(e) => abrirModalEditarCurso(e, c)} 
               style={{ position: 'absolute', top: '10px', right: '10px', background: 'rgba(255, 255, 255, 0.1)', color: 'white', border: 'none', borderRadius: '5px', width: '30px', height: '30px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -996,7 +1024,7 @@ function App() {
                   <div onClick={() => {
                     setEvaluacionActivaId(item.id);
                     setPreguntaActivaId('contenidos');
-                    setVistaActual('editor');
+                    navigate('/evaluacion/' + item.id);
                   }} style={{flexGrow: 1, display: 'flex', alignItems: 'center', gap: '20px'}}>
                     
                     {porcentaje !== null && (
@@ -1042,13 +1070,21 @@ function App() {
   );
 
   const renderPantallaEditor = () => {
+    if (evaluaciones.length === 0) {
+      return (
+        <div style={{ padding: '40px', color: 'var(--text-main)', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+          <h2 style={{ animation: 'pulse 1.5s infinite', color: 'var(--neon-cyan)' }}>Cargando contenido estelar... 🚀</h2>
+        </div>
+      );
+    }
+
     const evaluacionActual = evaluaciones.find(e => e.id === evaluacionActivaId);
     
     if (!evaluacionActual) {
       return (
         <div style={{ padding: '40px', color: 'var(--text-main)' }}>
           <h2>Evaluación no encontrada.</h2>
-          <button className="btn-secundario" onClick={() => setVistaActual('dashboard')} style={{ marginTop: '20px' }}>Volver</button>
+          <button className="btn-secundario" onClick={() => navigate('/curso/' + (cursoActivo ? cursoActivo.id : 1))} style={{ marginTop: '20px' }}>Volver</button>
         </div>
       );
     }
@@ -1062,7 +1098,7 @@ function App() {
           <aside style={{ width: '250px', background: 'var(--bg-panel)', borderRight: '1px solid var(--border-color)', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)' }}>
               <button
-                onClick={() => setVistaActual('dashboard')}
+                onClick={() => navigate('/curso/' + (cursoActivo ? cursoActivo.id : 1))}
                 style={{ background: 'transparent', color: 'var(--neon-cyan)', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}
               >
                 🡨 Volver al Dashboard
@@ -1612,7 +1648,7 @@ function App() {
     <div className="app-container">
       <header className="navegacion-superior">
         <div 
-          onClick={() => setVistaActual('cursos')} 
+          onClick={() => navigate('/')} 
           style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginRight: '30px', gap: '12px' }}
         >
           <img 
@@ -1624,8 +1660,8 @@ function App() {
           <span className="logo-clearn" style={{ margin: 0 }}>BeyondQuest</span>
         </div>
         <div className="breadcrumb">
-          <span className={vistaActual !== 'cursos' ? "breadcrumb-link" : ""} onClick={() => vistaActual !== 'cursos' && setVistaActual('cursos')}>Estudiante</span> 
-          {vistaActual !== 'cursos' && <> {'>'} <span className={vistaActual === 'editor' ? "breadcrumb-link" : ""} onClick={() => vistaActual === 'editor' && setVistaActual('dashboard')}>{cursoActivo ? cursoActivo.nombre : 'Programación Avanzada'}</span> </>}
+          <span className={vistaActual !== 'cursos' ? "breadcrumb-link" : ""} onClick={() => vistaActual !== 'cursos' && navigate('/')}>Estudiante</span> 
+          {vistaActual !== 'cursos' && <> {'>'} <span className={vistaActual === 'editor' ? "breadcrumb-link" : ""} onClick={() => vistaActual === 'editor' && navigate('/curso/' + (cursoActivo ? cursoActivo.id : 1))}>{cursoActivo ? cursoActivo.nombre : 'Programación Avanzada'}</span> </>}
           {vistaActual === 'editor' && <> {'>'} <span>Resolviendo...</span> </>}
         </div>
         <div className="iconos-usuario" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
@@ -1711,9 +1747,12 @@ function App() {
         </div>
       </header>
 
-      {vistaActual === 'cursos' && renderPantallaCursos()}
-      {vistaActual === 'dashboard' && renderPantallaDashboard()}
-      {vistaActual === 'editor' && renderPantallaEditor()}
+      <Routes>
+        <Route path="/" element={renderPantallaCursos()} />
+        <Route path="/cursos" element={renderPantallaCursos()} />
+        <Route path="/curso/:id" element={renderPantallaDashboard()} />
+        <Route path="/evaluacion/:id" element={renderPantallaEditor()} />
+      </Routes>
 
       <EvaluacionModal
         modalAbierto={modalAbierto} setModalAbierto={setModalAbierto}

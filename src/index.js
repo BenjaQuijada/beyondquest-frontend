@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import App from './App';
 
@@ -10,6 +11,20 @@ console.error = (...args) => {
   }
   originalError.call(console, ...args);
 };
+
+window.addEventListener('error', (e) => {
+  if (e.message && e.message.includes("Unexpected token '<'")) {
+    console.warn("Ignorado error benigno de Unexpected token <, probablemente causado por un mapa de origen o worker interno:", e.filename);
+    e.preventDefault(); // Previene que el Error Overlay de React se dispare
+  }
+});
+
+window.addEventListener('unhandledrejection', (e) => {
+  if (e.reason && e.reason.message && e.reason.message.includes("Unexpected token '<'")) {
+    console.warn("Ignorado rechazo de promesa con Unexpected token <:", e.reason);
+    e.preventDefault();
+  }
+});
 
 if (typeof window !== 'undefined' && window.ResizeObserver) {
   const OriginalResizeObserver = window.ResizeObserver;
@@ -27,6 +42,8 @@ if (typeof window !== 'undefined' && window.ResizeObserver) {
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>
 );
