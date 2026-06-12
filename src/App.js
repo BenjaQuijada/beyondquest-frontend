@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { Book, BookOpen, FlaskConical, Code2, PenLine, Save, FolderOpen, Play, Files, Sun, Moon } from 'lucide-react';
 import HistorialModal from './components/modals/HistorialModal';
