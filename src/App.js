@@ -190,6 +190,13 @@ const parseMarkdownBlocks = (text) => {
       continue;
     }
 
+    const imgMatch = line.trim().match(/^!\[(.*?)\]\((.*?)\)$/);
+    if (imgMatch) {
+      flush();
+      blocks.push({ type: 'image', alt: imgMatch[1], src: imgMatch[2] });
+      continue;
+    }
+
     if (line.startsWith('# ')) {
       flush();
       blocks.push({ type: 'h1', text: line.substring(2) });
@@ -515,6 +522,12 @@ const ContenidosRenderer = ({ text, pyodide, cargandoPyodide, errorPyodide, onRu
             );
           case 'hr':
             return <hr key={idx} style={{ borderColor: 'var(--border-color)', margin: '20px 0' }} />;
+          case 'image':
+            return (
+              <div key={idx} style={{ margin: '20px 0', textAlign: 'center' }}>
+                <img src={block.src} alt={block.alt} style={{ maxWidth: '80%', maxHeight: '400px', objectFit: 'contain', borderRadius: '8px', border: '1px solid var(--border-color)', boxShadow: '0 4px 15px rgba(0,0,0,0.3)' }} />
+              </div>
+            );
           default:
             return null;
         }
@@ -865,13 +878,19 @@ function App() {
 
 
   const actualizarSesion = (campo, valor) => {
-    setSesiones(prev => ({
-      ...prev,
-      [sesionKey]: {
-        ...(prev[sesionKey] || { codigo: 'print("¡Hola BQ! Escribe tu código aquí...")', consola: 'Esperando ejecución...' }),
-        [campo]: valor
+    setSesiones(prev => {
+      const prevSesion = prev[sesionKey] || { codigo: 'print("¡Hola BQ! Escribe tu código aquí...")', consola: 'Esperando ejecución...' };
+      const objActualizado = { ...prevSesion, [campo]: valor };
+      
+      if (campo === 'codigo' && valor !== prevSesion.codigo) {
+        objActualizado.resultados_tests = [];
       }
-    }));
+      
+      return {
+        ...prev,
+        [sesionKey]: objActualizado
+      };
+    });
   };
 
   const manejarEjecucion = async () => {
@@ -1293,7 +1312,7 @@ function App() {
                   <button onClick={() => setPestanaActiva('personalizado')} className={`btn-tab ${pestanaActiva === 'personalizado' ? 'activo' : ''}`} title="Test Case Personalizado"><PenLine size={20}/></button>
                 </div>
                 <div className="acciones-derechas">
-                  <button onClick={guardarCodigoBackend} className="btn-accion" title="Guardar Código"><Save size={20}/></button>
+                  <button onClick={() => guardarCodigoBackend()} className="btn-accion" title="Guardar Código"><Save size={20}/></button>
                   <button onClick={cargarHistorial} className="btn-accion" title="Cargar Historial"><FolderOpen size={20}/></button>
                   <button onClick={manejarEjecucion} disabled={ejecutando || codigoSinCambios} className="btn-play" title="Ejecutar Evaluador" style={codigoSinCambios ? { opacity: 0.5, cursor: 'not-allowed', filter: 'grayscale(100%)' } : {}}>
                     <Play size={20}/>
